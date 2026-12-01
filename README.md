@@ -22,6 +22,7 @@ http://localhost:8080.
 - C — craft & build menu (1–6 to craft)
 - F — use the selected pack slot (eat, bandage, light the torch)
 - Space — swing at a wolf
+- 1–6 — select a pack slot
 
 ## Source layout
 
@@ -35,3 +36,15 @@ scenes), `main.js` (fixed-step loop and screens).
 `main.ts` hands the game in: it copies `game/` and `screenshots/` to
 `/output` and writes `/output/dossier.json` with the vendored make.fun
 library. Outside the grader, `MAKEFUN_OUTPUT_DIR` stands in for `/output`.
+
+## The survival loop
+
+Morning is for gathering: pines, berry bushes, boulders and reed beds
+refill slowly, so a cleared patch is worth revisiting. Hunger drains all
+day and starving slows you down, which makes cooked meals — berries
+roasted at a lit campfire — the difference between a comfortable night
+and a desperate one. Ember wolves arrive with the dark and grow bolder
+each day, but they will not cross firelight: a campfire ring, a carried
+torch, and pine walls between you and the treeline are how you last
+until dawn. Rain rolls in some cycles and shortens sight lines, so
+build before the light goes, not after.
