@@ -6,19 +6,23 @@ import { RECIPES, canCraft } from './crafting.js';
 
 const TILE_COLORS = ['#2e6f8e', '#d9c48f', '#7fae56', '#5d8a44', '#8d8d94'];
 const ITEM_ICONS = { wood: '🪵', berry: '🫐', stone: '🪨', fiber: '🌾', axe: '🪓', torch: '🔥', bandage: '🩹', meal: '🍲' };
+const VIEW = 1.6; // camera zoom: the survivor and the wolves read at a glance
 
 export function drawGame(ctx, state, W, H) {
   const { world, player } = state;
   const ts = CONFIG.tileSize;
-  const camX = clamp(player.x - W / 2, 0, world.size * ts - W);
-  const camY = clamp(player.y - H / 2, 0, world.size * ts - H);
+  const vw = W / VIEW, vh = H / VIEW;
+  const camX = clamp(player.x - vw / 2, 0, world.size * ts - vw);
+  const camY = clamp(player.y - vh / 2, 0, world.size * ts - vh);
   ctx.fillStyle = TILE_COLORS[0];
   ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.scale(VIEW, VIEW);
 
   // Terrain.
   const x0 = Math.max(0, Math.floor(camX / ts)), y0 = Math.max(0, Math.floor(camY / ts));
-  const x1 = Math.min(world.size - 1, x0 + Math.ceil(W / ts) + 1);
-  const y1 = Math.min(world.size - 1, y0 + Math.ceil(H / ts) + 1);
+  const x1 = Math.min(world.size - 1, x0 + Math.ceil(vw / ts) + 1);
+  const y1 = Math.min(world.size - 1, y0 + Math.ceil(vh / ts) + 1);
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const t = world.tileAt(x, y);
@@ -65,24 +69,25 @@ export function drawGame(ctx, state, W, H) {
   const dark = world.darkness();
   if (dark > 0.02) {
     ctx.fillStyle = `rgba(10,14,38,${(dark * 0.72).toFixed(3)})`;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, vw, vh);
     ctx.globalCompositeOperation = 'lighter';
     for (const b of state.buildings) {
-      if (b.kind === 'campfire' && b.lit) glow(ctx, b.x - camX, b.y - camY, 170, dark);
+      if (b.kind === 'campfire' && b.lit) glow(ctx, b.x - camX, b.y - camY, 150, dark);
     }
-    if (state.torchLit) glow(ctx, player.x - camX, player.y - camY, 110, dark);
+    if (state.torchLit) glow(ctx, player.x - camX, player.y - camY, 100, dark);
     ctx.globalCompositeOperation = 'source-over';
   }
-  if (world.raining) drawRain(ctx, W, H, state.time);
 
   // Floating pickup/damage text.
-  ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.font = 'bold 12px system-ui, sans-serif';
   ctx.textAlign = 'center';
   for (const f of state.floaters) {
     ctx.fillStyle = f.bad ? '#ff7a6b' : '#ffe9a3';
     ctx.fillText(f.text, f.x - camX, f.y - camY - f.t * 26);
   }
+  ctx.restore();
 
+  if (world.raining) drawRain(ctx, W, H, state.time);
   drawHud(ctx, state, W, H);
   if (state.craftOpen) drawCraftMenu(ctx, state, W, H);
   if (player.hurtFlash > 0) {
@@ -121,32 +126,32 @@ function drawNode(ctx, nd, camX, camY, time) {
   ctx.beginPath(); ctx.ellipse(x, y + 8, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
   if (nd.kind === 'pine') {
     ctx.fillStyle = '#6b4a2b';
-    ctx.fillRect(x - 4, y - 6, 8, 16);
+    ctx.fillRect(x - 5, y - 6, 10, 18);
     ctx.fillStyle = '#2f6b35';
     for (let i = 0; i < 3; i++) {
-      const w = 30 - i * 7, yy = y - 8 - i * 13;
+      const w = 38 - i * 8, yy = y - 8 - i * 15;
       ctx.beginPath();
       ctx.moveTo(x - w / 2 + sway * (i + 1) * 0.4, yy);
       ctx.lineTo(x + w / 2 + sway * (i + 1) * 0.4, yy);
-      ctx.lineTo(x + sway * (i + 1) * 0.4, yy - 20);
+      ctx.lineTo(x + sway * (i + 1) * 0.4, yy - 24);
       ctx.closePath(); ctx.fill();
     }
   } else if (nd.kind === 'berry') {
     ctx.fillStyle = '#3f7d3a';
-    ctx.beginPath(); ctx.arc(x, y - 4, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - 5, 18, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#5b4bd6';
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       ctx.beginPath();
-      ctx.arc(x + Math.cos(i * 1.1 + nd.sway) * 9, y - 4 + Math.sin(i * 1.7) * 7, 3.4, 0, Math.PI * 2);
+      ctx.arc(x + Math.cos(i * 1.1 + nd.sway) * 11, y - 5 + Math.sin(i * 1.7) * 8, 4, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (nd.kind === 'boulder') {
     ctx.fillStyle = '#7c7c86';
     ctx.beginPath();
-    ctx.moveTo(x - 16, y + 8); ctx.lineTo(x - 10, y - 12); ctx.lineTo(x + 8, y - 16);
-    ctx.lineTo(x + 17, y + 2); ctx.lineTo(x + 12, y + 8); ctx.closePath(); ctx.fill();
+    ctx.moveTo(x - 19, y + 9); ctx.lineTo(x - 12, y - 14); ctx.lineTo(x + 10, y - 19);
+    ctx.lineTo(x + 20, y + 2); ctx.lineTo(x + 14, y + 9); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    ctx.beginPath(); ctx.moveTo(x - 10, y - 12); ctx.lineTo(x + 8, y - 16); ctx.lineTo(x + 4, y - 4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 12, y - 14); ctx.lineTo(x + 10, y - 19); ctx.lineTo(x + 5, y - 5); ctx.closePath(); ctx.fill();
   } else {
     ctx.strokeStyle = '#c9b458';
     ctx.lineWidth = 3;
@@ -177,19 +182,21 @@ function drawBuilding(ctx, b, camX, camY, time) {
     }
     const fl = 1 + Math.sin(time * 9 + x) * 0.18;
     ctx.fillStyle = '#ff8c2e';
-    ctx.beginPath(); ctx.moveTo(x - 8, y + 4); ctx.quadraticCurveTo(x, y - 26 * fl, x + 8, y + 4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 11, y + 5); ctx.quadraticCurveTo(x, y - 36 * fl, x + 11, y + 5); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ffd23e';
-    ctx.beginPath(); ctx.moveTo(x - 4, y + 3); ctx.quadraticCurveTo(x, y - 15 * fl, x + 4, y + 3); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.quadraticCurveTo(x, y - 21 * fl, x + 6, y + 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath(); ctx.moveTo(x - 2.5, y + 3); ctx.quadraticCurveTo(x, y - 11 * fl, x + 2.5, y + 3); ctx.closePath(); ctx.fill();
   } else if (b.kind === 'wall') {
     ctx.fillStyle = '#7a5a36';
-    ctx.fillRect(x - 20, y - 22, 40, 30);
+    ctx.fillRect(x - 22, y - 26, 44, 34);
     ctx.fillStyle = '#966f42';
-    ctx.fillRect(x - 20, y - 22, 40, 6);
-    ctx.fillRect(x - 20, y - 8, 40, 4);
-    ctx.fillRect(x - 20, y + 2, 40, 4);
+    ctx.fillRect(x - 22, y - 26, 44, 7);
+    ctx.fillRect(x - 22, y - 9, 44, 5);
+    ctx.fillRect(x - 22, y + 2, 44, 5);
     ctx.fillStyle = '#5d4429';
-    ctx.fillRect(x - 20, y - 22, 4, 30);
-    ctx.fillRect(x + 16, y - 22, 4, 30);
+    ctx.fillRect(x - 22, y - 26, 5, 34);
+    ctx.fillRect(x + 17, y - 26, 5, 34);
   }
 }
 
@@ -197,27 +204,36 @@ function drawPlayer(ctx, p, camX, camY, state) {
   const x = p.x - camX, y = p.y - camY;
   const step = Math.sin(p.walkPhase) * 3;
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  ctx.beginPath(); ctx.ellipse(x, y + 14, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
-  // Legs, tunic, head: a small survivor in a rust-red coat.
+  ctx.beginPath(); ctx.ellipse(x, y + 16, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+  // Backpack behind the coat, then legs, tunic, head: a survivor mid-journey.
+  ctx.fillStyle = '#7a5a36';
+  ctx.fillRect(x - p.facing * 12 - 5, y - 12, 10, 14);
   ctx.fillStyle = '#4a3a2c';
-  ctx.fillRect(x - 7 + step * 0.4, y + 4, 5, 10);
-  ctx.fillRect(x + 2 - step * 0.4, y + 4, 5, 10);
+  ctx.fillRect(x - 8 + step * 0.4, y + 5, 6, 11);
+  ctx.fillRect(x + 2 - step * 0.4, y + 5, 6, 11);
   ctx.fillStyle = '#b0482e';
-  ctx.fillRect(x - 8, y - 12, 16, 18);
+  ctx.fillRect(x - 9, y - 13, 18, 20);
   ctx.fillStyle = '#8a3a24';
-  ctx.fillRect(x - 8, y + 2, 16, 4);
+  ctx.fillRect(x - 9, y + 2, 18, 4);
   ctx.fillStyle = '#f0c297';
-  ctx.beginPath(); ctx.arc(x, y - 18, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y - 20, 8.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#3a2a1c';
-  ctx.beginPath(); ctx.arc(x, y - 21, 7.5, Math.PI, Math.PI * 2); ctx.fill();
-  // Arm + tool swing while gathering or fighting.
+  ctx.beginPath(); ctx.arc(x, y - 23, 8.5, Math.PI, Math.PI * 2); ctx.fill();
+  // Arm + tool swing while gathering or fighting; the stone axe shows in hand.
   const swing = p.gatherSwing > 0 ? Math.sin((0.28 - p.gatherSwing) / 0.28 * Math.PI) * 0.9 : 0;
+  const hx = x + p.facing * (14 + swing * 7), hy = y - 2 - swing * 9;
   ctx.strokeStyle = '#f0c297';
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(x + p.facing * 7, y - 8);
-  ctx.lineTo(x + p.facing * (13 + swing * 6), y - 2 - swing * 8);
+  ctx.moveTo(x + p.facing * 8, y - 8);
+  ctx.lineTo(hx, hy);
   ctx.stroke();
+  if (state.inventory.has('axe') && !state.torchLit) {
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(hx, hy + 6); ctx.lineTo(hx + p.facing * 3, hy - 8); ctx.stroke();
+    ctx.fillStyle = '#9a9aa2';
+    ctx.fillRect(hx + p.facing * 3 - 2, hy - 12, 8, 6);
+  }
   if (state.torchLit) {
     const tx = x + p.facing * 16, ty = y - 14;
     ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 3;
@@ -231,20 +247,24 @@ function drawPlayer(ctx, p, camX, camY, state) {
 
 function drawWolf(ctx, w, camX, camY) {
   const x = w.x - camX, y = w.y - camY;
-  const step = Math.sin(w.walkPhase) * 2.5;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath(); ctx.ellipse(x, y + 10, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#3d3a45';
-  ctx.fillRect(x - 14, y - 6, 28, 12);            // body
-  ctx.fillRect(x + w.facing * 10, y - 12, 11, 9); // head
-  ctx.fillRect(x - w.facing * 20, y - 10, 7, 4);  // tail
-  ctx.fillStyle = '#2c2a33';
-  ctx.fillRect(x - 11 + step * 0.5, y + 4, 4, 8);
-  ctx.fillRect(x + 7 - step * 0.5, y + 4, 4, 8);
-  ctx.fillStyle = '#ffb02e';                      // ember eyes
-  ctx.beginPath(); ctx.arc(x + w.facing * 17, y - 8, 2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ff5a3c';
-  ctx.beginPath(); ctx.arc(x + w.facing * 17, y - 8, 1, 0, Math.PI * 2); ctx.fill();
+  const step = Math.sin(w.walkPhase) * 3;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(x, y + 14, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4a4658';
+  ctx.fillRect(x - 21, y - 9, 42, 17);             // body
+  ctx.fillRect(x + w.facing * 15, y - 18, 16, 13); // head
+  ctx.fillRect(x + w.facing * 17, y - 24, 4, 7);   // ear
+  ctx.fillRect(x - w.facing * 30, y - 15, 10, 6);  // tail
+  ctx.fillStyle = '#35323f';
+  ctx.fillRect(x - 16 + step * 0.5, y + 6, 6, 11);
+  ctx.fillRect(x + 10 - step * 0.5, y + 6, 6, 11);
+  // Ember eyes: a hot orange ring around a red core, readable in the dark.
+  ctx.fillStyle = '#ffb02e';
+  ctx.beginPath(); ctx.arc(x + w.facing * 25, y - 12, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ff3b1f';
+  ctx.beginPath(); ctx.arc(x + w.facing * 25, y - 12, 1.8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8e2d0';                        // fangs
+  ctx.fillRect(x + w.facing * 27, y - 6, 2.5, 4);
 }
 
 function drawHud(ctx, state, W, H) {
