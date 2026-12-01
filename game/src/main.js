@@ -75,7 +75,7 @@ function step(dt) {
   }
 
   state.world.update(dt, state.rngLive);
-  updatePlayer(player, state.world, input, dt);
+  updatePlayer(player, state.world, input, dt, state.buildings);
   updateGathering(state, input, dt);
   updateThreats(state, dt, state.rngLive);
 

@@ -7,6 +7,8 @@ export const RECIPES = [
     why: 'A lit fire keeps wolves back and cooks meals.' },
   { id: 'wall', name: 'Pine wall', cost: { wood: 2 }, kind: 'build',
     why: 'A wall segment blocks a wolf path.' },
+  { id: 'tent', name: 'Lean-to tent', cost: { wood: 4, fiber: 2 }, kind: 'build',
+    why: 'A roof over your head: hunger drains slower inside camp.' },
   { id: 'axe', name: 'Stone axe', cost: { wood: 1, stone: 2 }, kind: 'item', item: ITEM.AXE,
     why: 'Gather almost twice as fast.' },
   { id: 'torch', name: 'Torch', cost: { wood: 1, fiber: 1 }, kind: 'item', item: ITEM.TORCH,

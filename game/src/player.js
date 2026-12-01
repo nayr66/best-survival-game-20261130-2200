@@ -17,7 +17,7 @@ export function createPlayer(world) {
   };
 }
 
-export function updatePlayer(player, world, input, dt) {
+export function updatePlayer(player, world, input, dt, buildings = []) {
   let mx = 0, my = 0;
   if (input.down('KeyA') || input.down('ArrowLeft')) mx -= 1;
   if (input.down('KeyD') || input.down('ArrowRight')) mx += 1;
@@ -35,7 +35,9 @@ export function updatePlayer(player, world, input, dt) {
   player.gatherSwing = Math.max(0, player.gatherSwing - dt);
   player.hurtFlash = Math.max(0, player.hurtFlash - dt);
 
-  player.hunger = Math.max(0, player.hunger - CONFIG.hungerDrainPerSec * dt);
+  // Resting under a lean-to roof steadies the body: hunger drains slower.
+  const sheltered = buildings.some((b) => b.kind === 'tent' && Math.hypot(b.x - player.x, b.y - player.y) < 80);
+  player.hunger = Math.max(0, player.hunger - CONFIG.hungerDrainPerSec * (sheltered ? 0.55 : 1) * dt);
   if (player.hunger <= 0) {
     player.health = Math.max(0, player.health - CONFIG.starveDamagePerSec * dt);
   } else if (player.hunger > 55 && player.health < player.maxHealth) {

@@ -29,10 +29,11 @@ export function stageShot(state, shot) {
     pine.hp = 1; // two swings already landed: the node's hp bar shows it
   }
 
-  // A built camp corner near the survivor: lit campfire inside an L of
-  // pine walls, open toward the camera so the shelter reads as built.
+  // A built camp corner near the survivor: lit campfire and a lean-to tent
+  // inside an L of pine walls, open toward the camera so the shelter reads.
   const px = player.x, py = player.y;
   state.buildings.push({ kind: 'campfire', x: px + 95, y: py + 45, hp: 999, lit: true });
+  state.buildings.push({ kind: 'tent', x: px + 105, y: py - 38, hp: 50, lit: true });
   state.buildings.push({ kind: 'wall', x: px + 30, y: py - 75, hp: 30, lit: true });
   state.buildings.push({ kind: 'wall', x: px + 74, y: py - 75, hp: 30, lit: true });
   state.buildings.push({ kind: 'wall', x: px + 118, y: py - 75, hp: 30, lit: true });
@@ -44,6 +45,7 @@ export function stageShot(state, shot) {
     player.hunger = 74;
     player.gatherSwing = 0.2;
     if (pine) state.floaters.push({ x: pine.x, y: pine.y - 30, text: '+1 wood', t: -2 });
+    state.floaters.push({ x: px + 95, y: py + 8, text: 'campfire lit', t: -2.5 });
     state.toast = 'Day 1 — gather before dark';
   } else if (shot === 'night') {
     world.clock = 0.78;
@@ -52,9 +54,9 @@ export function stageShot(state, shot) {
     player.health = 72;
     player.hurtFlash = 0.2;
     state.torchLit = true;
-    const w1 = createWolf(px - 170, py - 50); w1.facing = 1;
-    const w2 = createWolf(px + 195, py + 75); w2.facing = -1;
-    const w3 = createWolf(px + 45, py - 185); w3.facing = -1;
+    const w1 = createWolf(px - 118, py - 42); w1.facing = 1;
+    const w2 = createWolf(px + 138, py + 58); w2.facing = -1;
+    const w3 = createWolf(px + 28, py - 128); w3.facing = -1;
     state.wolves.push(w1, w2, w3);
     state.floaters.push({ x: px, y: py - 36, text: '-9 HP', t: -1.5, bad: true });
     state.toast = 'Night — stay in the firelight';
@@ -75,8 +77,8 @@ export function stageShot(state, shot) {
     player.hunger = 58;
     player.health = 88;
     state.torchLit = true;
-    const w1 = createWolf(px + 185, py - 35); w1.facing = -1;
-    const w2 = createWolf(px - 175, py + 85); w2.facing = 1;
+    const w1 = createWolf(px + 132, py - 28); w1.facing = -1;
+    const w2 = createWolf(px - 126, py + 62); w2.facing = 1;
     state.wolves.push(w1, w2);
     state.toast = 'Dusk rain — wolves at the treeline';
   }
