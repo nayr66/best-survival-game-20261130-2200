@@ -1,0 +1,37 @@
+# Emberwild — island survival
+
+![make.fun bounty](https://img.shields.io/badge/make.fun-best--survival--game--20261130--2200-orange)
+![entry](https://img.shields.io/badge/entry-best--survival--game--20261130--2200-blue)
+![makefun](https://img.shields.io/badge/makefun-bounty-green)
+
+A top-down island survival game built for the make.fun bounty
+[best-survival-game-20261130-2200](https://make.fun/bounty/best-survival-game-20261130-2200).
+
+Gather pine wood, berries, stone and reed fiber by day. Craft a campfire,
+pine walls, a stone axe, a torch, bandages and cooked meals. When the ember
+wolves come out at night, firelight is the only safe ground — and hunger
+never waits.
+
+## Play
+
+Serve `game/` with any static server, or run `node serve.ts` and open
+http://localhost:8080.
+
+- WASD / arrows — move
+- Hold E (or mouse) — gather from pines, berry bushes, boulders and reeds
+- C — craft & build menu (1–6 to craft)
+- F — use the selected pack slot (eat, bandage, light the torch)
+- Space — swing at a wolf
+
+## Source layout
+
+One job per file under `game/src/`: `world.js` (island, day/night clock,
+weather), `player.js` (movement, health, hunger), `gathering.js` (nodes and
+pickups), `crafting.js` (recipes and building), `threats.js` (ember wolves
+and firelight safety), `inventory.js` (the six-slot pack), `render.js`
+(world, creatures and HUD), `input.js`, `shots.js` (staged screenshot
+scenes), `main.js` (fixed-step loop and screens).
+
+`main.ts` hands the game in: it copies `game/` and `screenshots/` to
+`/output` and writes `/output/dossier.json` with the vendored make.fun
+library. Outside the grader, `MAKEFUN_OUTPUT_DIR` stands in for `/output`.
